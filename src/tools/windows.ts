@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { dispatchLua, runHyprctlJson, HyprWindow } from "../hyprctl.js";
+import { signalToNumber } from "../signals.js";
 import {
   focusWindowExpr,
   closeWindowExpr,
@@ -32,30 +33,6 @@ function text(payload: unknown) {
       },
     ],
   };
-}
-
-/** Map common POSIX signal names to their numbers. Returns null for unknown names. */
-const SIGNAL_MAP: Record<string, number> = {
-  SIGHUP: 1,
-  SIGINT: 2,
-  SIGQUIT: 3,
-  SIGKILL: 9,
-  SIGUSR1: 10,
-  SIGUSR2: 11,
-  SIGTERM: 15,
-  SIGCHLD: 17,
-  SIGCONT: 18,
-  SIGSTOP: 19,
-  SIGTTIN: 21,
-  SIGTTOU: 22,
-};
-
-function signalToNumber(signal: string): number | null {
-  const upper = signal.toUpperCase();
-  if (upper in SIGNAL_MAP) return SIGNAL_MAP[upper];
-  const num = Number(upper.replace(/^SIG/, ""));
-  if (!Number.isNaN(num) && num > 0 && num < 64) return num;
-  return null;
 }
 
 /**
@@ -282,7 +259,7 @@ export function registerWindowTools(server: McpServer) {
     "send_window_signal",
     "Send a POSIX signal to the process owning a window. Signal names work if prefixed with " +
       "'SIG' (e.g. 'SIGKILL', 'SIGTERM', 'SIGUSR1'). Use this for graceful termination " +
-      "(SIGTERM = 15) or custom signals (SIGUSR1 = 10, SIGUSR2 = 11). Only affects the window's " +
+      "(SIGTERM = 15) or custom signals (SIGUSR1 = 10, SIGUSR2 = 12). Only affects the window's " +
       "own process, not its children.",
     {
       target: z
