@@ -6,6 +6,7 @@ import { readFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runHyprctlJson } from "../hyprctl.js";
+import { windowGeometry } from "../geometry.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -80,12 +81,16 @@ export function registerScreenshotTools(server: McpServer) {
       "from hyprctl activewindow.",
     {},
     async () => {
-      const win = await runHyprctlJson<{ at: [number, number]; size: [number, number] }>([
+      const win = await runHyprctlJson<{ at?: [number, number]; size?: [number, number] }>([
         "activewindow",
       ]);
-      const [x, y] = win.at;
-      const [w, h] = win.size;
-      const geometry = `${x},${y} ${w}x${h}`;
+      const geometry = windowGeometry(win);
+      if (!geometry) {
+        return text(
+          "No active window to screenshot (nothing is focused). Focus a window first, " +
+            "or use take_screenshot / take_region_screenshot instead.",
+        );
+      }
 
       const dir = await mkdtemp(join(tmpdir(), "hyprland-mcp-"));
       const file = join(dir, "active.png");
