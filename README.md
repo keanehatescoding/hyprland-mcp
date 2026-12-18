@@ -135,8 +135,16 @@ without targets.
 `SIGUSR1` (`pkill -USR1 hyprlock`), which **bypasses PAM/password authentication
 entirely**. This project intentionally does not expose an `unlock_screen` tool,
 because any MCP client able to invoke it could unlock a locked session without
-knowing the password. If you need to unlock the screen, do so through hyprlock's
-normal password prompt (or send `SIGUSR1` manually from a trusted shell).
+knowing the password.
+
+Removing the dedicated tool does **not** prevent MCP-triggered unlocking:
+`exec_cmd` can still run arbitrary shell commands, including
+`pkill -USR1 hyprlock`. Treat access to this MCP server as equivalent in
+sensitivity to your screen lock's own security boundary, and do not wire it up
+somewhere a lock screen is meant to be a real barrier (e.g. a shared/untrusted
+machine) without accounting for that. If you need to unlock the screen, do so
+through hyprlock's normal password prompt (or send `SIGUSR1` manually from a
+trusted shell).
 
 ## Design notes
 

@@ -215,8 +215,13 @@ wrapped/renamed variant of the binary.
 unlock mechanism is `SIGUSR1` (`pkill -USR1 hyprlock`), which bypasses
 PAM/password authentication entirely. Exposing it as an MCP tool would let any
 MCP client unlock a locked session without the password, so this project does
-not provide an `unlock_screen` tool. Unlock through hyprlock's normal password
-prompt instead.
+not provide an `unlock_screen` tool.
+
+Removing the dedicated tool does **not** prevent MCP-triggered unlocking:
+`exec_cmd` can still run arbitrary shell commands, including
+`pkill -USR1 hyprlock`. Treat access to this MCP server as equivalent in
+sensitivity to the screen lock's security boundary. Unlock through hyprlock's
+normal password prompt instead.
 
 ## Common request → tool mappings
 
