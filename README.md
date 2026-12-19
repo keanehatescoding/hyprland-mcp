@@ -37,7 +37,7 @@ it only works when launched **inside your Hyprland session** (or with
   `set_sunset_gamma`, `reset_sunset`, `get_sunset_profile`
 - **hyprpaper (wallpaper)**: `set_wallpaper`, `list_active_wallpapers`
 - **hypridle (idle management)**: `start_hypridle`, `stop_hypridle`, `get_hypridle_status`
-- **hyprlock (screen lock)**: `lock_screen`, `unlock_screen`, `refresh_lockscreen`,
+- **hyprlock (screen lock)**: `lock_screen`, `refresh_lockscreen`,
   `get_lock_status`, `clear_crashed_lockscreen`
 - **hyprpicker (color picker)**: `pick_color`
 - **Escape hatches**: `hyprland_dispatch` (any `hyprctl dispatch <dispatcher>`),
@@ -129,17 +129,22 @@ bare `()`) also fixed the same edge case for `clearWindowTagsExpr`, `bringWindow
 `centerWindowExpr`, `cycleNextWindowExpr`, and `moveGroupWindowExpr` when called
 without targets.
 
-## Security note: `unlock_screen`
+## Security note: screen unlock
 
 `hyprlock` has no password-aware IPC — its only documented unlock mechanism is
-`SIGUSR1` (`pkill -USR1 hyprlock`), which this project's `unlock_screen` tool uses
-directly. That means it **bypasses PAM/password authentication entirely**: anything
-able to invoke this MCP tool can unlock a locked session without knowing the
-password. This isn't a bug or an oversight, it's the only unlock mechanism hyprlock
-exposes — but it does mean access to this MCP server should be treated as
-equivalent in sensitivity to your screen lock's own security boundary. Don't wire
-this server up somewhere a lock screen is meant to be a real barrier (e.g. a
-shared/untrusted machine) without accounting for that.
+`SIGUSR1` (`pkill -USR1 hyprlock`), which **bypasses PAM/password authentication
+entirely**. This project intentionally does not expose an `unlock_screen` tool,
+because any MCP client able to invoke it could unlock a locked session without
+knowing the password.
+
+Removing the dedicated tool does **not** prevent MCP-triggered unlocking:
+`exec_cmd` can still run arbitrary shell commands, including
+`pkill -USR1 hyprlock`. Treat access to this MCP server as equivalent in
+sensitivity to your screen lock's own security boundary, and do not wire it up
+somewhere a lock screen is meant to be a real barrier (e.g. a shared/untrusted
+machine) without accounting for that. If you need to unlock the screen, do so
+through hyprlock's normal password prompt (or send `SIGUSR1` manually from a
+trusted shell).
 
 ## Design notes
 
