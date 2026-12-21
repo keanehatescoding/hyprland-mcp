@@ -7,8 +7,12 @@
  * Lua path/argument shape was verified against the Hyprland wiki, the Lua stubs
  * shipped with the package, or a real running session.
  *
- * Last validated against: Hyprland 0.56.2 (Lua stubs at /usr/share/hypr/stubs/hl.meta.lua
- * and wiki.hypr.land/0.56.0/Configuring/Basics/Dispatchers/).
+ * Last validated against: Hyprland 0.57.2 (Lua stubs at /usr/share/hypr/stubs/hl.meta.lua,
+ * the v0.57.2 Lua dispatcher bindings in src/config/lua/bindings/, and every builder
+ * here constructed — not dispatched — in a live 0.57.2 session via `hyprctl eval`).
+ *
+ * Note for 0.57+: dispatcher factories now reject extra arguments ("expected at most
+ * N arguments"). bring_to_top, toggle_swallow, drag and exit take none at all.
  */
 import { luaCall, toLuaValue } from "./hyprctl.js";
 
@@ -178,11 +182,16 @@ export function pinWindowExpr(opts?: {
   });
 }
 
-/** CONFIRMED (wiki 0.56): hl.dsp.window.bring_to_top({ window? }) */
+/**
+ * CONFIRMED (Hyprland 0.57.2 bindings + live session): hl.dsp.window.bring_to_top()
+ * takes NO arguments and only acts on the active window. 0.56 silently ignored a
+ * `window` field; 0.57 rejects it ("expected at most 0 arguments"). For a specific
+ * window, use the equivalent alter_zorder({ mode = "top", window = ... }), which
+ * does accept a window selector.
+ */
 export function bringWindowToTopExpr(target?: string): string {
-  return luaCall("hl.dsp.window.bring_to_top", {
-    window: target ? selectorFor(target) : undefined,
-  });
+  if (!target) return luaCall("hl.dsp.window.bring_to_top");
+  return alterZOrderExpr({ mode: "top", target });
 }
 
 /** CONFIRMED (wiki 0.56): hl.dsp.window.center({ window? }) */
@@ -320,7 +329,12 @@ export function groupCycleExpr(direction: "next" | "prev"): string {
   return luaCall(`hl.dsp.group.${direction}`);
 }
 
-/** CONFIRMED (real session, Hyprland 0.55.4): hl.dsp.group.lock(), no-arg toggle. */
+/**
+ * CONFIRMED (real session 0.55.4; semantics per 0.57.2 bindings): hl.dsp.group.lock()
+ * with no args toggles the lock on the ACTIVE window's group. Before 0.57 the same
+ * call toggled the global lock on ALL groups; 0.57 moved that to
+ * group.lock({ all = true }) and deprecated group.lock_active().
+ */
 export function toggleGroupLockExpr(): string {
   return luaCall("hl.dsp.group.lock");
 }

@@ -192,7 +192,7 @@ export interface HyprBind {
   submap: string;
   key: string;
   keycode: number;
-  catchAll: boolean;
+  catch_all: boolean;
   dispatcher: string;
   arg: string;
 }
