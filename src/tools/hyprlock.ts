@@ -39,22 +39,6 @@ export function registerHyprlockTools(server: McpServer) {
   );
 
   server.tool(
-    "unlock_screen",
-    "Unlock the screen by sending SIGUSR1 to the running hyprlock process — confirmed via the " +
-      "Hyprland wiki as hyprlock's own documented unlock mechanism ('pkill -USR1 hyprlock'). " +
-      "SECURITY NOTE, not a caveat to skip past: this bypasses PAM/password authentication " +
-      "entirely. Anything able to invoke this MCP tool can unlock the session without knowing " +
-      "the password — access to this MCP server is therefore equivalent in sensitivity to the " +
-      "screen lock's own security boundary. Only call this when the user themselves has clearly " +
-      "asked to unlock their own session right now, not as a side effect of some other request.",
-    {},
-    async () => {
-      const matched = await sendSignal("hyprlock", "USR1");
-      return text(matched ? "Unlocked the screen." : "hyprlock was not running (screen wasn't locked).");
-    },
-  );
-
-  server.tool(
     "refresh_lockscreen",
     "Send SIGUSR2 to hyprlock to refresh its labels and images (e.g. after changing a background " +
       "image it references dynamically). Low-risk — does not unlock anything, just redraws.",

@@ -41,7 +41,7 @@ rather than trying alternate arguments.
 | hyprsunset | `set_sunset_temperature`, `disable_sunset_filter`, `set_sunset_gamma`, `reset_sunset`, `get_sunset_profile` | Blue-light filter / gamma, own `hyprctl hyprsunset` family, not Lua |
 | hyprpaper | `set_wallpaper`, `list_active_wallpapers` | Wallpaper daemon, own `hyprctl hyprpaper` family, not Lua |
 | hypridle | `start_hypridle`, `stop_hypridle`, `get_hypridle_status` | Idle daemon — NO hyprctl/IPC surface, process control only |
-| hyprlock | `lock_screen`, `unlock_screen`, `refresh_lockscreen`, `get_lock_status`, `clear_crashed_lockscreen` | Screen lock — NO hyprctl/IPC surface, process signals only |
+| hyprlock | `lock_screen`, `refresh_lockscreen`, `get_lock_status`, `clear_crashed_lockscreen` | Screen lock — NO hyprctl/IPC surface, process signals only |
 | hyprpicker | `pick_color` | Blocking foreground CLI — no daemon, no hyprctl |
 | Escape hatches | `hyprland_dispatch`, `hyprctl_raw` | Anything not covered above |
 
@@ -204,19 +204,24 @@ Unlike everything else in this project, neither of these has ANY hyprctl
 subcommand or Lua path to check — confirmed against the wiki, they're controlled
 purely through process lifecycle (`start_hypridle`/`lock_screen` spawn the
 binary, checking first via `pgrep` to avoid double-spawning) and, for hyprlock,
-Unix signals (`SIGUSR1` unlocks, `SIGUSR2` refreshes labels/images — hyprlock's
-own documented mechanism, not something reverse-engineered here). If a tool in
-this category errors, the likely causes are: the binary isn't installed, `pgrep`/
-`pkill` aren't on PATH (part of procps, virtually always present), or — for
-hyprlock specifically — a process-name mismatch if the user is running some
+Unix signals (`SIGUSR2` refreshes labels/images — hyprlock's own documented
+mechanism, not something reverse-engineered here). If a tool in this category
+errors, the likely causes are: the binary isn't installed, `pgrep`/`pkill`
+aren't on PATH (part of procps, virtually always present), or — for hyprlock
+specifically — a process-name mismatch if the user is running some
 wrapped/renamed variant of the binary.
 
-**`unlock_screen` bypasses password authentication.** This is hyprlock's actual
-documented unlock mechanism, not a security hole introduced here, but it means
-anything able to call this MCP tool can unlock a locked session with no password
-check. Only call it on a clear, direct request from the user to unlock their own
-session right now — never as a side effect of some other task, and never if the
-request's framing suggests someone other than the session owner is asking.
+**Screen unlock is intentionally not exposed.** hyprlock's only documented
+unlock mechanism is `SIGUSR1` (`pkill -USR1 hyprlock`), which bypasses
+PAM/password authentication entirely. Exposing it as an MCP tool would let any
+MCP client unlock a locked session without the password, so this project does
+not provide an `unlock_screen` tool.
+
+Removing the dedicated tool does **not** prevent MCP-triggered unlocking:
+`exec_cmd` can still run arbitrary shell commands, including
+`pkill -USR1 hyprlock`. Treat access to this MCP server as equivalent in
+sensitivity to the screen lock's security boundary. Unlock through hyprlock's
+normal password prompt instead.
 
 ## Common request → tool mappings
 
