@@ -32,7 +32,7 @@ export function registerDispatchTools(server: McpServer) {
         .optional()
         .describe("Dot path under hl.dsp, e.g. 'hl.dsp.window.tag' or 'hl.dsp.group.toggle'"),
       args: z
-        .record(z.union([z.string(), z.number(), z.boolean()]))
+        .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
         .optional()
         .describe("Table of named args for `path`, e.g. { tag: '+code' }. Omit for a no-arg call."),
       raw_expression: z
@@ -61,7 +61,13 @@ export function registerDispatchTools(server: McpServer) {
       "expressions (only 'dispatch' changed syntax in 0.55). Pass '-j' yourself as the first arg " +
       "if you want JSON output.",
     {
-      args: z.array(z.string()).describe("Argv to pass to hyprctl, e.g. ['devices'] or ['-j', 'layers']"),
+      // .max() matters beyond tidiness: since zod 4.6.6 an array with a size cap is
+      // rejected before its elements are parsed. Without one, a huge invalid array
+      // makes zod allocate one issue per element (GHSA-mrhx-c7xc-m3w5).
+      args: z
+        .array(z.string())
+        .max(64)
+        .describe("Argv to pass to hyprctl, e.g. ['devices'] or ['-j', 'layers']"),
     },
     async ({ args }) => {
       const out = await runHyprctl(args);
