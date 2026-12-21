@@ -58,7 +58,7 @@ export function registerSystemTools(server: McpServer) {
     {
       command: z.string().describe("Shell command to run, e.g. 'waybar & hyprpaper'"),
       rules: z
-        .record(z.union([z.string(), z.number(), z.boolean()]))
+        .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
         .optional()
         .describe("Optional window rule effects to apply to the spawned process"),
     },
