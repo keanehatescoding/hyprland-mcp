@@ -48,11 +48,11 @@ export function registerGroupTools(server: McpServer) {
 
   server.tool(
     "toggle_group_lock",
-    "Lock/unlock the active group so new windows can't (or can) join it automatically. Confirmed " +
-      "path: hl.dsp.group.lock(); exact toggle-vs-explicit-state argument shape isn't documented " +
-      "anywhere I could confirm, so this calls it with no arguments (assumed toggle, matching the " +
-      "pattern of group.toggle()). If it doesn't behave as expected, try hyprland_dispatch with a " +
-      "raw_expression like \"hl.dsp.group.lock({ action = 'toggle' })\" instead.",
+    "Toggle the lock on the active window's group so new windows can't (or can) join it " +
+      "automatically. Calls hl.dsp.group.lock() with no arguments. On Hyprland 0.57+ this affects " +
+      "only the active window's group; on older versions the same call toggled the lock on ALL " +
+      "groups. To lock every group on 0.57+, use hyprland_dispatch with a raw_expression like " +
+      "\"hl.dsp.group.lock({ all = true, action = 'toggle' })\".",
     {},
     async () => {
       const out = await dispatchLua(toggleGroupLockExpr());
@@ -62,10 +62,8 @@ export function registerGroupTools(server: McpServer) {
 
   server.tool(
     "deny_window_from_group",
-    "Prevent a window from being added to a group, or from becoming a group itself. NOTE: this is " +
-      "documented as existing ('the window.deny_from_group dispatcher') but its Lua path is a " +
-      "best-effort guess (hl.dsp.window.deny_from_group) by analogy with the other window.* " +
-      "dispatchers — not directly confirmed. Verify before relying on it.",
+    "Toggle whether a window may be added to a group or become a group itself. " +
+      "Confirmed: hl.dsp.window.deny_from_group({ window? }).",
     {
       target: z.string().optional().describe("Window address or selector; omit for active window"),
     },

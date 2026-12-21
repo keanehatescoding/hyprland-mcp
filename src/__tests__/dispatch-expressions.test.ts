@@ -276,10 +276,14 @@ describe("window dispatch expressions", () => {
     assert.equal(bringWindowToTopExpr(), "hl.dsp.window.bring_to_top()");
   });
 
-  test("bringWindowToTopExpr with target", () => {
+  test("bringWindowToTopExpr with target uses alter_zorder (bring_to_top takes no args on 0.57+)", () => {
     assert.equal(
       bringWindowToTopExpr("class:kitty"),
-      'hl.dsp.window.bring_to_top({ window = "class:kitty" })',
+      'hl.dsp.window.alter_zorder({ mode = "top", window = "class:kitty" })',
+    );
+    assert.equal(
+      bringWindowToTopExpr("0xabc"),
+      'hl.dsp.window.alter_zorder({ mode = "top", window = "address:0xabc" })',
     );
   });
 
