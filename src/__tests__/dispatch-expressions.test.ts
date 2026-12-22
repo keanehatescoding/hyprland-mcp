@@ -72,6 +72,21 @@ describe("toLuaValue / luaCall primitives", () => {
     assert.equal(toLuaValue({ a: 1, b: undefined, c: "x" }), '{ a = 1, c = "x" }');
   });
 
+  test("quotes non-identifier or reserved table keys to avoid invalid/injected Lua", () => {
+    assert.equal(toLuaValue({ "foo-bar": 1 }), '{ ["foo-bar"] = 1 }');
+    assert.equal(toLuaValue({ "0bad": true }), '{ ["0bad"] = true }');
+    assert.equal(toLuaValue({ "end": "x" }), '{ ["end"] = "x" }');
+    assert.equal(toLuaValue({ "has space": 2 }), '{ ["has space"] = 2 }');
+  });
+
+  test("escapes control chars in quoted keys with Lua decimal escapes and rejects lone surrogates", () => {
+    assert.equal(toLuaValue({ "\x01": 1 }), '{ ["\\001"] = 1 }');
+    assert.equal(toLuaValue({ "line\nbreak": 1 }), '{ ["line\\010break"] = 1 }');
+    assert.equal(toLuaValue({ 'has"quote': 1 }), '{ ["has\\"quote"] = 1 }');
+    assert.equal(toLuaValue({ "back\\slash": 1 }), '{ ["back\\\\slash"] = 1 }');
+    assert.throws(() => toLuaValue({ "\uD800x": 1 }), /lone surrogate/i);
+  });
+
   test("serializes nested arrays", () => {
     assert.equal(toLuaValue([1, "x", true]), '{ 1, "x", true }');
   });
