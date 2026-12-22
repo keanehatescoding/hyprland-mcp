@@ -77,9 +77,43 @@ const LUA_RESERVED = new Set([
   "true", "until", "while",
 ]);
 
+function luaStringLiteral(s: string): string {
+  let out = '"';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charCodeAt(i);
+    if (ch === 0x22) {
+      out += '\\"';
+    } else if (ch === 0x5c) {
+      out += "\\\\";
+    } else if (ch >= 0xd800 && ch <= 0xdbff) {
+      const next = s.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        out += s[i] + s[i + 1];
+        i++;
+      } else {
+        throw new HyprctlError(
+          `Cannot serialize lone surrogate in Lua string: U+${ch.toString(16).toUpperCase().padStart(4, "0")}`,
+          [],
+        );
+      }
+    } else if (ch >= 0xdc00 && ch <= 0xdfff) {
+      throw new HyprctlError(
+        `Cannot serialize lone surrogate in Lua string: U+${ch.toString(16).toUpperCase().padStart(4, "0")}`,
+        [],
+      );
+    } else if (ch < 0x20 || ch === 0x7f) {
+      out += `\\${String(ch).padStart(3, "0")}`;
+    } else {
+      out += s[i];
+    }
+  }
+  out += '"';
+  return out;
+}
+
 function luaTableKey(key: string): string {
   if (LUA_IDENTIFIER.test(key) && !LUA_RESERVED.has(key)) return key;
-  return `[${JSON.stringify(key)}]`;
+  return `[${luaStringLiteral(key)}]`;
 }
 
 /**
@@ -90,7 +124,7 @@ function luaTableKey(key: string): string {
  */
 export function toLuaValue(value: unknown): string {
   if (value === undefined || value === null) return "nil";
-  if (typeof value === "string") return JSON.stringify(value); // Lua accepts "..." escapes like JSON's
+  if (typeof value === "string") return luaStringLiteral(value);
   if (typeof value === "number") return String(value);
   if (typeof value === "boolean") return value ? "true" : "false";
   if (Array.isArray(value)) return `{ ${value.map(toLuaValue).join(", ")} }`;
