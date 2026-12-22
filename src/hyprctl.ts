@@ -70,6 +70,18 @@ export async function dispatchLegacy(dispatcher: string, args: string = ""): Pro
   return runHyprctl(["dispatch", ...parts]);
 }
 
+const LUA_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const LUA_RESERVED = new Set([
+  "and", "break", "do", "else", "elseif", "end", "false", "for", "function",
+  "goto", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then",
+  "true", "until", "while",
+]);
+
+function luaTableKey(key: string): string {
+  if (LUA_IDENTIFIER.test(key) && !LUA_RESERVED.has(key)) return key;
+  return `[${JSON.stringify(key)}]`;
+}
+
 /**
  * Serialize a JS value into a Lua literal: strings, numbers, booleans, arrays -> Lua
  * arrays, and plain objects -> Lua tables with bare (unquoted) identifier keys.
@@ -86,7 +98,7 @@ export function toLuaValue(value: unknown): string {
     const entries = Object.entries(value as Record<string, unknown>).filter(
       ([, v]) => v !== undefined,
     );
-    return `{ ${entries.map(([k, v]) => `${k} = ${toLuaValue(v)}`).join(", ")} }`;
+    return `{ ${entries.map(([k, v]) => `${luaTableKey(k)} = ${toLuaValue(v)}`).join(", ")} }`;
   }
   throw new HyprctlError(`Cannot serialize value to Lua: ${String(value)}`, []);
 }

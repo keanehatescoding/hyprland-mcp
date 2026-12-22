@@ -72,6 +72,13 @@ describe("toLuaValue / luaCall primitives", () => {
     assert.equal(toLuaValue({ a: 1, b: undefined, c: "x" }), '{ a = 1, c = "x" }');
   });
 
+  test("quotes non-identifier or reserved table keys to avoid invalid/injected Lua", () => {
+    assert.equal(toLuaValue({ "foo-bar": 1 }), '{ ["foo-bar"] = 1 }');
+    assert.equal(toLuaValue({ "0bad": true }), '{ ["0bad"] = true }');
+    assert.equal(toLuaValue({ "end": "x" }), '{ ["end"] = "x" }');
+    assert.equal(toLuaValue({ "has space": 2 }), '{ ["has space"] = 2 }');
+  });
+
   test("serializes nested arrays", () => {
     assert.equal(toLuaValue([1, "x", true]), '{ 1, "x", true }');
   });
