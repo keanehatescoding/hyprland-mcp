@@ -68,6 +68,12 @@ describe("toLuaValue / luaCall primitives", () => {
     assert.equal(toLuaValue(false), "false");
   });
 
+  test("rejects non-finite numbers instead of emitting invalid Lua tokens", () => {
+    assert.throws(() => toLuaValue(Number.NaN), /non-finite number/i);
+    assert.throws(() => toLuaValue(Number.POSITIVE_INFINITY), /non-finite number/i);
+    assert.throws(() => toLuaValue(Number.NEGATIVE_INFINITY), /non-finite number/i);
+  });
+
   test("drops undefined table entries rather than emitting `nil`", () => {
     assert.equal(toLuaValue({ a: 1, b: undefined, c: "x" }), '{ a = 1, c = "x" }');
   });
