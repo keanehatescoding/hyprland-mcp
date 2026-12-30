@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 
-import { toLuaValue, luaCall } from "../hyprctl.js";
+import { HyprctlError, toLuaValue, luaCall } from "../hyprctl.js";
 import {
   selectorFor,
   // windows
@@ -66,6 +66,21 @@ describe("toLuaValue / luaCall primitives", () => {
     assert.equal(toLuaValue(-12), "-12");
     assert.equal(toLuaValue(true), "true");
     assert.equal(toLuaValue(false), "false");
+  });
+
+  test("rejects non-finite numbers instead of emitting invalid Lua tokens", () => {
+    assert.throws(
+      () => toLuaValue(Number.NaN),
+      (err: unknown) => err instanceof HyprctlError && /non-finite number/i.test(err.message),
+    );
+    assert.throws(
+      () => toLuaValue(Number.POSITIVE_INFINITY),
+      (err: unknown) => err instanceof HyprctlError && /non-finite number/i.test(err.message),
+    );
+    assert.throws(
+      () => toLuaValue(Number.NEGATIVE_INFINITY),
+      (err: unknown) => err instanceof HyprctlError && /non-finite number/i.test(err.message),
+    );
   });
 
   test("drops undefined table entries rather than emitting `nil`", () => {

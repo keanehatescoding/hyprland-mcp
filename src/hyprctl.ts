@@ -125,7 +125,12 @@ function luaTableKey(key: string): string {
 export function toLuaValue(value: unknown): string {
   if (value === undefined || value === null) return "nil";
   if (typeof value === "string") return luaStringLiteral(value);
-  if (typeof value === "number") return String(value);
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      throw new HyprctlError(`Cannot serialize non-finite number to Lua: ${String(value)}`, []);
+    }
+    return String(value);
+  }
   if (typeof value === "boolean") return value ? "true" : "false";
   if (Array.isArray(value)) return `{ ${value.map(toLuaValue).join(", ")} }`;
   if (typeof value === "object") {
