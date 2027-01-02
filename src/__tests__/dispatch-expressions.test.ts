@@ -306,10 +306,14 @@ describe("window dispatch expressions", () => {
     assert.equal(bringWindowToTopExpr(), "hl.dsp.window.bring_to_top()");
   });
 
-  test("bringWindowToTopExpr with target", () => {
+  test("bringWindowToTopExpr with target uses alter_zorder (bring_to_top takes no args on 0.57+)", () => {
     assert.equal(
       bringWindowToTopExpr("class:kitty"),
-      'hl.dsp.window.bring_to_top({ window = "class:kitty" })',
+      'hl.dsp.window.alter_zorder({ mode = "top", window = "class:kitty" })',
+    );
+    assert.equal(
+      bringWindowToTopExpr("0xabc"),
+      'hl.dsp.window.alter_zorder({ mode = "top", window = "address:0xabc" })',
     );
   });
 
@@ -479,15 +483,8 @@ describe("group dispatch expressions", () => {
     assert.equal(moveGroupWindowExpr({ forward: true }), "hl.dsp.group.move_window({ forward = true })");
   });
 
-  test("denyWindowFromGroupExpr without a target", () => {
+  test("denyWindowFromGroupExpr takes no arguments", () => {
     assert.equal(denyWindowFromGroupExpr(), "hl.dsp.window.deny_from_group()");
-  });
-
-  test("denyWindowFromGroupExpr with a target", () => {
-    assert.equal(
-      denyWindowFromGroupExpr("0x123"),
-      'hl.dsp.window.deny_from_group({ window = "address:0x123" })',
-    );
   });
 });
 
