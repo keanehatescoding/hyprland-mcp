@@ -102,7 +102,7 @@ run "window.pseudo: hl.dsp.window.pseudo({ action = 'toggle' })" \
 run "window.bring_to_top: hl.dsp.window.bring_to_top()" \
   'hl.dsp.window.bring_to_top()'
 
-run "bring_window_to_top with a target (0.57+: via alter_zorder; bring_to_top takes no args)" \
+run "alter_zorder accepts a window selector (active window only; does not verify targeting)" \
   'hl.dsp.window.alter_zorder({ mode = "top", window = "activewindow" })'
 
 run "window.center: hl.dsp.window.center()" \

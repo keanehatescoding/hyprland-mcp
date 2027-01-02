@@ -483,15 +483,8 @@ describe("group dispatch expressions", () => {
     assert.equal(moveGroupWindowExpr({ forward: true }), "hl.dsp.group.move_window({ forward = true })");
   });
 
-  test("denyWindowFromGroupExpr without a target", () => {
+  test("denyWindowFromGroupExpr takes no arguments", () => {
     assert.equal(denyWindowFromGroupExpr(), "hl.dsp.window.deny_from_group()");
-  });
-
-  test("denyWindowFromGroupExpr with a target", () => {
-    assert.equal(
-      denyWindowFromGroupExpr("0x123"),
-      'hl.dsp.window.deny_from_group({ window = "address:0x123" })',
-    );
   });
 });
 

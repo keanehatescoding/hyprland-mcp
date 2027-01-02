@@ -356,13 +356,12 @@ export function moveGroupWindowExpr(opts?: { forward?: boolean; target?: string 
 }
 
 /**
- * CONFIRMED (real session, Hyprland 0.55.4): hl.dsp.window.deny_from_group().
- * (wiki 0.56 also documents deny_from_group({ action? }) — confirmed working.)
+ * CONFIRMED (real session 0.55.4; 0.57.2 bindings): hl.dsp.window.deny_from_group().
+ * The binding reads only `action` and always acts on the active window's group,
+ * so there is no window selector to pass.
  */
-export function denyWindowFromGroupExpr(target?: string): string {
-  return target
-    ? luaCall("hl.dsp.window.deny_from_group", { window: selectorFor(target) })
-    : luaCall("hl.dsp.window.deny_from_group");
+export function denyWindowFromGroupExpr(): string {
+  return luaCall("hl.dsp.window.deny_from_group");
 }
 
 // ---- cursor ---- //
