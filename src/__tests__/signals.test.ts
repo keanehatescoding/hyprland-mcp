@@ -23,6 +23,13 @@ describe("signalToNumber", () => {
     assert.equal(signalToNumber("15"), 15);
   });
 
+  test("accepts numeric signal values", () => {
+    assert.equal(signalToNumber(9), 9);
+    assert.equal(signalToNumber(15), 15);
+    assert.equal(signalToNumber(10), 10);
+    assert.equal(signalToNumber(12), 12);
+  });
+
   test("rejects unknown names, non-positive, out-of-range and fractional numbers", () => {
     assert.equal(signalToNumber("SIGFAKE"), null);
     assert.equal(signalToNumber("SIG"), null);
@@ -30,5 +37,11 @@ describe("signalToNumber", () => {
     assert.equal(signalToNumber("-1"), null);
     assert.equal(signalToNumber("9.5"), null);
     assert.equal(signalToNumber("64"), null);
+    assert.equal(signalToNumber(0), null);
+    assert.equal(signalToNumber(-1), null);
+    assert.equal(signalToNumber(1.5), null);
+    assert.equal(signalToNumber(64), null);
+    assert.equal(signalToNumber(Number.NaN), null);
+    assert.equal(signalToNumber(Number.POSITIVE_INFINITY), null);
   });
 });

@@ -271,10 +271,10 @@ export function registerWindowTools(server: McpServer) {
         .describe("POSIX signal number (e.g. 9 for SIGKILL, 15 for SIGTERM) or name (e.g. 'SIGUSR1')"),
     },
     async ({ target, signal }) => {
-      const sigNum = typeof signal === "string" ? signalToNumber(signal) : signal;
+      const sigNum = signalToNumber(signal);
       if (sigNum === null) {
         throw new Error(
-          `Unknown signal name '${signal}'. Use a numeric signal or a standard name like SIGKILL, SIGTERM, SIGUSR1, etc.`,
+          `Unknown or invalid signal '${signal}'. Use a positive integer signal (1-63) or a standard name like SIGKILL, SIGTERM, SIGUSR1, etc.`,
         );
       }
       const out = await dispatchLua(sendWindowSignalExpr({ signal: sigNum, target }));
