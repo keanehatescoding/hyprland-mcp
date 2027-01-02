@@ -225,8 +225,8 @@ export function swapWindowExpr(opts: {
 }): string {
   const provided = [
     opts.direction !== undefined,
-    opts.next !== undefined,
-    opts.prev !== undefined,
+    opts.next === true,
+    opts.prev === true,
     opts.target !== undefined,
   ].filter(Boolean).length;
   if (provided !== 1) {
@@ -234,8 +234,8 @@ export function swapWindowExpr(opts: {
   }
   const arg: Record<string, unknown> = {};
   if (opts.direction !== undefined) arg.direction = opts.direction;
-  if (opts.next !== undefined) arg.next = opts.next;
-  if (opts.prev !== undefined) arg.prev = opts.prev;
+  if (opts.next === true) arg.next = true;
+  if (opts.prev === true) arg.prev = true;
   if (opts.target !== undefined) arg.target = selectorFor(opts.target);
   return luaCall("hl.dsp.window.swap", arg);
 }

@@ -367,6 +367,14 @@ describe("window dispatch expressions", () => {
       () => swapWindowExpr({ direction: "l", next: true }),
       /exactly one of/,
     );
+    assert.throws(() => swapWindowExpr({ next: false }), /exactly one of/);
+  });
+
+  test("swapWindowExpr ignores false next/prev selectors", () => {
+    assert.equal(
+      swapWindowExpr({ direction: "l", next: false }),
+      'hl.dsp.window.swap({ direction = "l" })',
+    );
   });
 
   test("alterZOrderExpr", () => {
