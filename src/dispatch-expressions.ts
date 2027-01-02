@@ -223,10 +223,19 @@ export function swapWindowExpr(opts: {
   next?: boolean;
   prev?: boolean;
 }): string {
+  const provided = [
+    opts.direction !== undefined,
+    opts.next === true,
+    opts.prev === true,
+    opts.target !== undefined,
+  ].filter(Boolean).length;
+  if (provided !== 1) {
+    throw new Error("swapWindowExpr requires exactly one of direction, next, prev, or target");
+  }
   const arg: Record<string, unknown> = {};
   if (opts.direction !== undefined) arg.direction = opts.direction;
-  if (opts.next !== undefined) arg.next = opts.next;
-  if (opts.prev !== undefined) arg.prev = opts.prev;
+  if (opts.next === true) arg.next = true;
+  if (opts.prev === true) arg.prev = true;
   if (opts.target !== undefined) arg.target = selectorFor(opts.target);
   return luaCall("hl.dsp.window.swap", arg);
 }

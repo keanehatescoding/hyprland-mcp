@@ -361,6 +361,22 @@ describe("window dispatch expressions", () => {
     );
   });
 
+  test("swapWindowExpr rejects missing or ambiguous selectors", () => {
+    assert.throws(() => swapWindowExpr({}), /exactly one of/);
+    assert.throws(
+      () => swapWindowExpr({ direction: "l", next: true }),
+      /exactly one of/,
+    );
+    assert.throws(() => swapWindowExpr({ next: false }), /exactly one of/);
+  });
+
+  test("swapWindowExpr ignores false next/prev selectors", () => {
+    assert.equal(
+      swapWindowExpr({ direction: "l", next: false }),
+      'hl.dsp.window.swap({ direction = "l" })',
+    );
+  });
+
   test("alterZOrderExpr", () => {
     assert.equal(alterZOrderExpr({ mode: "top" }), 'hl.dsp.window.alter_zorder({ mode = "top" })');
     assert.equal(
