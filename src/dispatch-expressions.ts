@@ -223,6 +223,15 @@ export function swapWindowExpr(opts: {
   next?: boolean;
   prev?: boolean;
 }): string {
+  const provided = [
+    opts.direction !== undefined,
+    opts.next !== undefined,
+    opts.prev !== undefined,
+    opts.target !== undefined,
+  ].filter(Boolean).length;
+  if (provided !== 1) {
+    throw new Error("swapWindowExpr requires exactly one of direction, next, prev, or target");
+  }
   const arg: Record<string, unknown> = {};
   if (opts.direction !== undefined) arg.direction = opts.direction;
   if (opts.next !== undefined) arg.next = opts.next;
